@@ -1,0 +1,49 @@
+# Builds OdooDoctor-<version>.exe on Windows.
+# - Push a tag like 20.0.1 -> builds and publishes a GitHub Release with the exe.
+# - Run it by hand (Actions tab > Release > Run workflow) -> test build, exe kept as a run artifact.
+name: Release
+
+on:
+  push:
+    tags: ["*.*.*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write  # needed to create the release
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check the tag matches __version__
+        if: github.ref_type == 'tag'
+        run: |
+          $version = python -c "from doctor import __version__; print(__version__)"
+          if ($version -ne "${{ github.ref_name }}") {
+            throw "Tag ${{ github.ref_name }} does not match __version__ $version in doctor/__init__.py"
+          }
+
+      - name: Build the exe
+        run: |
+          pip install pyinstaller
+          pyinstaller --noconfirm --clean OdooDoctor.spec
+
+      # Later: sign dist/OdooDoctor-*.exe here.
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OdooDoctor
+          path: dist/OdooDoctor-*.exe
+
+      - name: Publish the release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/OdooDoctor-*.exe
+          generate_release_notes: true

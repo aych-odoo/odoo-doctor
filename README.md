@@ -36,9 +36,19 @@ build.bat             # produces dist\OdooDoctor-<version>.exe
 ## Releasing a new version
 
 1. Bump `__version__` in `doctor/__init__.py`: `20.0.0` → `20.0.1` → ... and `21.0.0` for Odoo 21.
-2. Run `build.bat` on Windows.
-3. Share `dist\OdooDoctor-<version>.exe` with students. The version is in the file name and the
-   window title, so you can see who has an old copy.
+   Commit it.
+2. Tag the commit with the same version and push both:
+   ```
+   git tag 20.0.1
+   git push origin 20.0 20.0.1
+   ```
+   GitHub Actions (`.github/workflows/release.yml`) builds the exe on Windows and publishes a
+   GitHub Release with `OdooDoctor-20.0.1.exe`. It fails if the tag and `__version__` differ.
+3. Share the release's exe with students. The version is in the file name and the window title,
+   so you can see who has an old copy.
+
+For a test build without a release: Actions tab → Release → Run workflow; the exe is in the run's
+artifacts. `build.bat` still builds locally on a Windows PC.
 
 The exe is not signed, so Windows SmartScreen may warn the first time: **More info → Run anyway**.
 
