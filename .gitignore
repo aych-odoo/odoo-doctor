@@ -1,0 +1,7 @@
+# PyInstaller output (build.bat)
+build/
+dist/
+
+# Python
+__pycache__/
+*.pyc
